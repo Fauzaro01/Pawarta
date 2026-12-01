@@ -1,0 +1,3 @@
+# Opsional: dipakai untuk membuat banner huruf ASCII di terminal.
+# Jika tidak terpasang, Pawarta otomatis memakai banner teks bawaan.
+pyfiglet
