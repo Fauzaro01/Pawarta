@@ -34,8 +34,7 @@
 | 5 | Edit tugas | Ubah data tugas yang sudah ada |
 | 6 | Hapus tugas | Dengan konfirmasi (y/n) |
 | 7 | Kabar hari ini | Ringkasan tugas mendesak dan terlambat saat aplikasi dibuka |
-| 8 | Statistik | Jumlah tugas per status dan progres dalam bentuk bar |
-| 9 | Penyimpanan | Data tersimpan di file JSON sehingga tidak hilang saat aplikasi ditutup |
+| 8 | Penyimpanan | Data tersimpan di file JSON sehingga tidak hilang saat aplikasi ditutup |
  
 ## 4. Gambaran Tampilan Terminal
  
@@ -50,7 +49,6 @@
 |  [3] Ubah status tugas                               |
 |  [4] Edit tugas                                      |
 |  [5] Hapus tugas                                     |
-|  [6] Statistik dan progres                           |
 |  [0] Keluar                                          |
 +------------------------------------------------------+
 ```
@@ -182,13 +180,13 @@ Tampilkan banner ASCII + Kabar Hari Ini
 |         v
 |    Baca pilihan pengguna
 |         |
-|    +----+-------------------------------+
-|    |    |         |                     |
-|    v    v         v                     v
-|  Tambah Lihat   Ubah/Edit/          Statistik
-|  tugas  tugas   Hapus tugas
-|    |    |         |                     |
-|    +----+---------+---------------------+
+|    +----+-------------------+
+|    |    |                   |
+|    v    v                   v
+|  Tambah Lihat          Ubah/Edit/
+|  tugas  tugas          Hapus tugas
+|    |    |                   |
+|    +----+-------------------+
 |         |
 |         v
 |    Simpan ke data.json
@@ -269,21 +267,7 @@ Versi sederhana (satu file, cocok untuk pengumpulan tugas):
  
 ```
 pawarta/
-|-- pawarta.py        # seluruh program
-|-- data.json         # dibuat otomatis saat pertama kali dijalankan
-|-- requirements.txt  # berisi: pyfiglet (opsional)
-|-- README.md
-```
- 
-Versi terpisah per bagian (lebih rapi untuk dikembangkan):
- 
-```
-pawarta/
-|-- pawarta.py        # titik masuk dan loop menu
-|-- tampilan.py       # banner, kotak, tabel, warna
-|-- tugas.py          # tambah, ubah, edit, hapus, cari, statistik
-|-- waktu.py          # hitung sisa waktu dan status
-|-- penyimpanan.py    # baca dan tulis data.json
+|-- pawarta.py        # seluruh program (1 file sederhana)
 |-- test_pawarta.py   # pengujian unit
 |-- data.json         # dibuat otomatis saat pertama kali dijalankan
 |-- requirements.txt  # berisi: pyfiglet (opsional)
