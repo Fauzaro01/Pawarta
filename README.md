@@ -33,10 +33,9 @@
 | 4 | Ubah status | Belum, Dikerjakan, Selesai |
 | 5 | Edit tugas | Ubah data tugas yang sudah ada |
 | 6 | Hapus tugas | Dengan konfirmasi (y/n) |
-| 7 | Kabar hari ini | Ringkasan tugas mendesak dan tugas terlambat |
-| 8 | Cari dan filter | Berdasarkan kata kunci, kategori, prioritas, atau status |
-| 9 | Statistik | Jumlah tugas per status dan progres dalam bentuk bar |
-| 10 | Penyimpanan | Data tersimpan di file JSON sehingga tidak hilang saat aplikasi ditutup |
+| 7 | Kabar hari ini | Ringkasan tugas mendesak dan terlambat saat aplikasi dibuka |
+| 8 | Statistik | Jumlah tugas per status dan progres dalam bentuk bar |
+| 9 | Penyimpanan | Data tersimpan di file JSON sehingga tidak hilang saat aplikasi ditutup |
  
 ## 4. Gambaran Tampilan Terminal
  
@@ -51,9 +50,7 @@
 |  [3] Ubah status tugas                               |
 |  [4] Edit tugas                                      |
 |  [5] Hapus tugas                                     |
-|  [6] Kabar hari ini (pengingat)                      |
-|  [7] Cari dan filter tugas                           |
-|  [8] Statistik dan progres                           |
+|  [6] Statistik dan progres                           |
 |  [0] Keluar                                          |
 +------------------------------------------------------+
 ```
@@ -188,7 +185,7 @@ Tampilkan banner ASCII + Kabar Hari Ini
 |    +----+-------------------------------+
 |    |    |         |                     |
 |    v    v         v                     v
-|  Tambah Lihat   Ubah/Edit/       Statistik / Cari / Kabar
+|  Tambah Lihat   Ubah/Edit/          Statistik
 |  tugas  tugas   Hapus tugas
 |    |    |         |                     |
 |    +----+---------+---------------------+

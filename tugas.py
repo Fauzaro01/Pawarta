@@ -115,49 +115,6 @@ def hapus_tugas_data(daftar_tugas, id_tugas):
     return False
 
 
-def filter_tugas(daftar_tugas, kata_kunci="", kategori="", prioritas="", status=""):
-    """Menyaring daftar tugas berdasarkan kata kunci, kategori, prioritas, atau status."""
-    hasil = []
-    kunci_lower = kata_kunci.strip().lower()
-    kategori_lower = kategori.strip().lower()
-    prioritas_lower = prioritas.strip().lower()
-    status_lower = status.strip().lower()
-
-    for tugas in daftar_tugas:
-        judul_item = _teks_aman(tugas.get("judul"))
-        deskripsi_item = _teks_aman(tugas.get("deskripsi"))
-        kategori_item = _teks_aman(tugas.get("kategori"))
-        prioritas_item = _teks_aman(tugas.get("prioritas"))
-        status_item = _teks_aman(tugas.get("status"))
-
-        if kunci_lower:
-            gabungan = (
-                judul_item
-                + " "
-                + deskripsi_item
-                + " "
-                + kategori_item
-            ).lower()
-            if kunci_lower not in gabungan:
-                continue
-
-        if kategori_lower:
-            if kategori_item.lower() != kategori_lower:
-                continue
-
-        if prioritas_lower:
-            if prioritas_item.lower() != prioritas_lower:
-                continue
-
-        if status_lower:
-            if status_item.lower() != status_lower:
-                continue
-
-        hasil.append(tugas)
-
-    return hasil
-
-
 def hitung_statistik(daftar_tugas, sekarang=None):
     """Menghitung jumlah tugas per status, jumlah terlambat, dan persentase progres."""
     total = len(daftar_tugas)
@@ -405,26 +362,37 @@ def menu_lihat_semua_tugas(data):
         tampilan.jeda_enter()
 
 
-def menu_ubah_status(data):
-    """Alur interaktif untuk mengubah status tugas."""
-    print("--- Ubah Status Tugas ---\n")
-    daftar_tugas = data["tugas"]
+def _pilih_tugas_dari_tabel(daftar_tugas, pesan_kosong, prompt_id):
+    """Menampilkan tabel tugas dan meminta pengguna memilih satu tugas lewat ID."""
     if not daftar_tugas:
-        tampilan.cetak_peringatan("Belum ada tugas untuk diubah statusnya.")
-        return False
+        tampilan.cetak_peringatan(pesan_kosong)
+        return None
 
     tampilkan_tabel_tugas(daftar_tugas)
-    masukan_id = input("\nMasukkan ID tugas (Enter untuk batal): ").strip()
+    masukan_id = input("\n" + prompt_id + " (Enter untuk batal): ").strip()
     if not masukan_id:
-        return False
+        return None
 
     if not masukan_id.isdigit():
         tampilan.cetak_error("ID tugas harus berupa angka.")
-        return False
+        return None
 
     tugas = cari_tugas_by_id(daftar_tugas, int(masukan_id))
     if tugas is None:
         tampilan.cetak_error("Tugas dengan ID #" + masukan_id + " tidak ditemukan.")
+        return None
+
+    return tugas
+
+
+def menu_ubah_status(data):
+    """Alur interaktif untuk mengubah status tugas."""
+    print("--- Ubah Status Tugas ---\n")
+    daftar_tugas = data["tugas"]
+    tugas = _pilih_tugas_dari_tabel(
+        daftar_tugas, "Belum ada tugas untuk diubah statusnya.", "Masukkan ID tugas"
+    )
+    if tugas is None:
         return False
 
     status_lama = _teks_aman(tugas.get("status"), "Belum")
@@ -444,22 +412,10 @@ def menu_edit_tugas(data):
     """Alur interaktif untuk mengubah data tugas yang sudah ada."""
     print("--- Edit Tugas ---\n")
     daftar_tugas = data["tugas"]
-    if not daftar_tugas:
-        tampilan.cetak_peringatan("Belum ada tugas untuk diedit.")
-        return False
-
-    tampilkan_tabel_tugas(daftar_tugas)
-    masukan_id = input("\nMasukkan ID tugas yang ingin diedit (Enter untuk batal): ").strip()
-    if not masukan_id:
-        return False
-
-    if not masukan_id.isdigit():
-        tampilan.cetak_error("ID tugas harus berupa angka.")
-        return False
-
-    tugas = cari_tugas_by_id(daftar_tugas, int(masukan_id))
+    tugas = _pilih_tugas_dari_tabel(
+        daftar_tugas, "Belum ada tugas untuk diedit.", "Masukkan ID tugas yang ingin diedit"
+    )
     if tugas is None:
-        tampilan.cetak_error("Tugas dengan ID #" + masukan_id + " tidak ditemukan.")
         return False
 
     print("\nKosongkan (tekan Enter) jika ingin mempertahankan data lama.\n")
@@ -512,22 +468,10 @@ def menu_hapus_tugas(data):
     """Alur interaktif untuk menghapus tugas dengan konfirmasi y/n."""
     print("--- Hapus Tugas ---\n")
     daftar_tugas = data["tugas"]
-    if not daftar_tugas:
-        tampilan.cetak_peringatan("Belum ada tugas untuk dihapus.")
-        return False
-
-    tampilkan_tabel_tugas(daftar_tugas)
-    masukan_id = input("\nMasukkan ID tugas yang ingin dihapus (Enter untuk batal): ").strip()
-    if not masukan_id:
-        return False
-
-    if not masukan_id.isdigit():
-        tampilan.cetak_error("ID tugas harus berupa angka.")
-        return False
-
-    tugas = cari_tugas_by_id(daftar_tugas, int(masukan_id))
+    tugas = _pilih_tugas_dari_tabel(
+        daftar_tugas, "Belum ada tugas untuk dihapus.", "Masukkan ID tugas yang ingin dihapus"
+    )
     if tugas is None:
-        tampilan.cetak_error("Tugas dengan ID #" + masukan_id + " tidak ditemukan.")
         return False
 
     konfirmasi = tampilan.minta_konfirmasi(
@@ -540,46 +484,6 @@ def menu_hapus_tugas(data):
 
     tampilan.cetak_peringatan("Penghapusan dibatalkan.")
     return False
-
-
-def menu_cari_dan_filter(data):
-    """Alur interaktif untuk mencari/menyaring tugas dan melihat Detail Tugas."""
-    print("--- Cari dan Filter Tugas ---\n")
-    daftar_tugas = data["tugas"]
-    if not daftar_tugas:
-        tampilan.cetak_peringatan("Belum ada tugas yang tersimpan.")
-        tampilan.jeda_enter()
-        return
-
-    opsi = (
-        "Cari berdasarkan kata kunci",
-        "Filter berdasarkan kategori",
-        "Filter berdasarkan prioritas",
-        "Filter berdasarkan status",
-    )
-    pilihan = tampilan.pilih_dari_daftar("Pilih metode pencarian/filter:", opsi)
-    print()
-
-    hasil = []
-    if pilihan == opsi[0]:
-        kata_kunci = input("Masukkan kata kunci: ").strip()
-        hasil = filter_tugas(daftar_tugas, kata_kunci=kata_kunci)
-    elif pilihan == opsi[1]:
-        kat = tampilan.pilih_dari_daftar("Pilih kategori:", KATEGORI)
-        hasil = filter_tugas(daftar_tugas, kategori=kat)
-    elif pilihan == opsi[2]:
-        prio = tampilan.pilih_dari_daftar("Pilih prioritas:", PRIORITAS)
-        hasil = filter_tugas(daftar_tugas, prioritas=prio)
-    elif pilihan == opsi[3]:
-        stat = tampilan.pilih_dari_daftar("Pilih status:", STATUS)
-        hasil = filter_tugas(daftar_tugas, status=stat)
-
-    print("\nHasil Pencarian (" + str(len(hasil)) + " tugas):")
-    tampilkan_tabel_tugas(hasil)
-    if hasil:
-        _interaksi_detail_tugas(hasil)
-    else:
-        tampilan.jeda_enter()
 
 
 def menu_statistik(data, sekarang=None):

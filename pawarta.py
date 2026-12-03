@@ -62,9 +62,7 @@ def tampilkan_menu_utama():
         " [3] Ubah status tugas",
         " [4] Edit tugas",
         " [5] Hapus tugas",
-        " [6] Kabar hari ini (pengingat)",
-        " [7] Cari dan filter tugas",
-        " [8] Statistik dan progres",
+        " [6] Statistik dan progres",
         " [0] Keluar",
     ]
     print(tampilan.buat_kotak("MENU UTAMA", baris_menu))
@@ -88,80 +86,42 @@ def jalankan_aplikasi(nama_file=penyimpanan.NAMA_FILE_DEFAULT):
     while True:
         tampilkan_menu_utama()
         try:
-            pilihan = input("\nPilih menu (0-8): ").strip()
+            pilihan = input("\nPilih menu (0-6): ").strip()
 
-            if pilihan == "1":
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-                berubah = tugas.menu_tambah_tugas(data)
-                if berubah:
-                    _simpan_otomatis(data, nama_file)
-                tampilan.jeda_enter()
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-            elif pilihan == "2":
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-                tugas.menu_lihat_semua_tugas(data)
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-            elif pilihan == "3":
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-                berubah = tugas.menu_ubah_status(data)
-                if berubah:
-                    _simpan_otomatis(data, nama_file)
-                tampilan.jeda_enter()
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-            elif pilihan == "4":
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-                berubah = tugas.menu_edit_tugas(data)
-                if berubah:
-                    _simpan_otomatis(data, nama_file)
-                tampilan.jeda_enter()
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-            elif pilihan == "5":
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-                berubah = tugas.menu_hapus_tugas(data)
-                if berubah:
-                    _simpan_otomatis(data, nama_file)
-                tampilan.jeda_enter()
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-            elif pilihan == "6":
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-                tampilkan_kabar_hari_ini(data)
-                tampilan.jeda_enter()
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-            elif pilihan == "7":
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-                tugas.menu_cari_dan_filter(data)
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-            elif pilihan == "8":
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-                tugas.menu_statistik(data)
-                tampilan.jeda_enter()
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
-            elif pilihan == "0":
+            if pilihan == "0":
                 _simpan_otomatis(data, nama_file)
                 print()
                 tampilan.cetak_sukses("Data tersimpan. Terima kasih telah menggunakan Pawarta!")
                 break
+
+            tampilan.bersihkan_layar()
+            tampilan.tampilkan_banner()
+            perlu_jeda = True
+
+            if pilihan == "1":
+                if tugas.menu_tambah_tugas(data):
+                    _simpan_otomatis(data, nama_file)
+            elif pilihan == "2":
+                tugas.menu_lihat_semua_tugas(data)
+                perlu_jeda = False
+            elif pilihan == "3":
+                if tugas.menu_ubah_status(data):
+                    _simpan_otomatis(data, nama_file)
+            elif pilihan == "4":
+                if tugas.menu_edit_tugas(data):
+                    _simpan_otomatis(data, nama_file)
+            elif pilihan == "5":
+                if tugas.menu_hapus_tugas(data):
+                    _simpan_otomatis(data, nama_file)
+            elif pilihan == "6":
+                tugas.menu_statistik(data)
             else:
-                tampilan.cetak_error("Pilihan menu tidak tersedia. Masukkan angka 0 sampai 8.")
+                tampilan.cetak_error("Pilihan menu tidak tersedia. Masukkan angka 0 sampai 6.")
+
+            if perlu_jeda:
                 tampilan.jeda_enter()
-                tampilan.bersihkan_layar()
-                tampilan.tampilkan_banner()
+            tampilan.bersihkan_layar()
+            tampilan.tampilkan_banner()
         except (KeyboardInterrupt, EOFError):
             print("\n")
             _simpan_otomatis(data, nama_file)

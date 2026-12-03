@@ -163,8 +163,6 @@ class TestPenyimpanan(unittest.TestCase):
         self.assertNotIn("mata_kuliah", data["tugas"][0])
         self.assertEqual(data["tugas"][0]["kategori"], "Lainnya")
         self.assertEqual(data["tugas"][1]["kategori"], "Proyek")
-        # Tugas hasil migrasi harus bisa difilter dengan kategori baru
-        self.assertEqual(len(tugas.filter_tugas(data["tugas"], kategori="Lainnya")), 1)
 
     def test_pulih_dari_bytes_non_utf8(self):
         with open(self.path_file, "wb") as berkas:
@@ -331,14 +329,6 @@ class TestTugas(unittest.TestCase):
         )
         self.assertEqual(baru["id"], 4)
 
-    def test_filter_tugas(self):
-        self.assertEqual(len(tugas.filter_tugas(self.daftar, kata_kunci="laporan")), 1)
-        self.assertEqual(len(tugas.filter_tugas(self.daftar, kategori="Pribadi")), 1)
-        self.assertEqual(len(tugas.filter_tugas(self.daftar, kategori="pekerjaan")), 1)
-        self.assertEqual(len(tugas.filter_tugas(self.daftar, prioritas="Tinggi")), 2)
-        self.assertEqual(len(tugas.filter_tugas(self.daftar, status="Belum")), 3)
-        self.assertEqual(len(tugas.filter_tugas(self.daftar, kata_kunci="tidakada")), 0)
-
     def test_detail_tugas_umum_tanpa_mata_kuliah(self):
         keluaran = io.StringIO()
         with patch("sys.stdout", new=keluaran):
@@ -359,8 +349,6 @@ class TestTugas(unittest.TestCase):
             "status": None,
             "dibuat_pada": None,
         }
-        self.assertEqual(tugas.filter_tugas([tugas_none], kata_kunci="uji"), [])
-        self.assertEqual(tugas.filter_tugas([tugas_none], kategori="Pribadi"), [])
         self.assertEqual(waktu.format_deadline_singkat(None), "")
         self.assertEqual(waktu.format_deadline_lengkap(None), "")
         self.assertEqual(waktu.format_tanggal_saja(None), "")
@@ -452,20 +440,11 @@ class TestAlurCLIDanGayaKode(unittest.TestCase):
                 "1",
                 "3",                    # Selesai
                 "",                     # tekan Enter lanjut
-                # Menu [6] Kabar hari ini
+                # Menu [6] Statistik
                 "6",
-                "",                     # tekan Enter lanjut
-                # Menu [7] Cari dan filter tugas (filter kategori) + buka Detail Tugas #1
-                "7",
-                "2",                    # filter berdasarkan kategori
-                "2",                    # Pekerjaan
-                "1",                    # lihat detail ID 1
-                "",                     # kembali
-                # Menu [8] Statistik
-                "8",
                 "",                     # Enter lanjut
-                # Pilihan tidak valid (termasuk 9 yang dulu ada)
-                "9",
+                # Pilihan tidak valid (termasuk 7 yang dulu ada)
+                "7",
                 "",                     # Enter lanjut
                 # Menu [0] Keluar
                 "0",
