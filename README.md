@@ -27,7 +27,7 @@
  
 | No | Fitur | Keterangan |
 |----|-------|------------|
-| 1 | Tambah tugas | Input judul, deskripsi, kategori, deadline, prioritas |
+| 1 | Tambah tugas | Input judul, deskripsi, deadline, prioritas |
 | 2 | Lihat semua tugas | Tabel ASCII berisi sisa waktu dan status otomatis |
 | 3 | Detail tugas | Tampilan kartu untuk satu tugas |
 | 4 | Ubah status | Belum, Dikerjakan, Selesai |
@@ -75,7 +75,6 @@
 +----------------------------------------------------------+
 | ID           : 1                                         |
 | Judul        : Kirim Laporan Bulanan                     |
-| Kategori     : Pekerjaan                                 |
 | Deskripsi    : Kirim rekap keuangan dan lampiran PDF     |
 | Deadline     : 04 Des 2026, 17:00                        |
 | Sisa waktu   : 3 hr 9 jam (Aman)                         |
@@ -125,7 +124,6 @@ Setiap tugas disimpan sebagai satu `dict` dengan data berikut.
 | `id` | int | `1` | Nomor unik, bertambah otomatis |
 | `judul` | str | `"Kirim Laporan Bulanan"` | Wajib diisi |
 | `deskripsi` | str | `"Kirim rekap keuangan"` | Boleh kosong |
-| `kategori` | str | `"Pekerjaan"` | Pilihan: Pribadi, Pekerjaan, Proyek, Lainnya |
 | `deadline` | str (`YYYY-MM-DD HH:MM`) | `"2026-12-04 17:00"` | Diubah ke `datetime` saat dihitung |
 | `prioritas` | str | `"Tinggi"` | Pilihan: Tinggi, Sedang, Rendah |
 | `status` | str | `"Dikerjakan"` | Pilihan: Belum, Dikerjakan, Selesai |
@@ -141,7 +139,6 @@ Contoh isi file `data.json`:
       "id": 1,
       "judul": "Kirim Laporan Bulanan",
       "deskripsi": "Kirim rekap keuangan dan lampiran PDF",
-      "kategori": "Pekerjaan",
       "deadline": "2026-12-04 17:00",
       "prioritas": "Tinggi",
       "status": "Dikerjakan",
@@ -205,7 +202,7 @@ Tampilkan banner ASCII + Kabar Hari Ini
 | **Tipe data** | `str` (judul), `int` (id), `float` (sisa jam), `bool` (tugas selesai atau belum), `dict` (satu tugas), `None` (belum selesai) |
 | **Aritmatika** | Sisa jam, konversi ke hari dan jam (`//` dan `%`), persentase progres, id baru |
 | **List** | Daftar tugas; hasil filter; menambah dan menghapus item |
-| **Tuple** | Data tetap: `NAMA_HARI`, `NAMA_BULAN_SINGKAT`, `PRIORITAS`, `STATUS`, `KATEGORI` |
+| **Tuple** | Data tetap: `PRIORITAS`, `STATUS` |
 | **Perulangan** | Loop menu utama (`while`), menampilkan baris tabel (`for`), mencari tugas |
 | **Pengkondisian** | Validasi input, menentukan status tenggat, menu `if/elif/else` |
 | **Fungsi** | Memecah program menjadi bagian kecil yang bisa dipakai ulang |
@@ -257,7 +254,6 @@ for tugas in daftar_tugas:
 | Penyimpanan | `json` dan `os` (bawaan) | Data disimpan ke `data.json` |
 | Banner ASCII | `pyfiglet` (opsional) | Jika tidak terpasang, pakai banner teks tetap |
 | Tabel dan kotak | Dibuat sendiri dengan perulangan dan `ljust()` | Murni materi dasar |
-| Warna | Kode ANSI | Tanpa library tambahan |
  
 Dengan begitu, hampir semuanya memakai modul bawaan Python. `pyfiglet` hanya bonus untuk huruf ASCII.
  
@@ -279,7 +275,7 @@ pawarta/
 - Judul tugas tidak boleh kosong.
 - Format deadline harus `YYYY-MM-DD HH:MM`; jika salah, pengguna diminta mengulang.
 - Deadline di masa lalu menampilkan peringatan dan meminta konfirmasi.
-- Prioritas, status, dan kategori dipilih dari daftar angka agar tidak salah ketik.
+- Prioritas dan status dipilih dari daftar angka agar tidak salah ketik.
 - Pilihan menu selain angka yang tersedia ditolak dengan pesan yang jelas.
 - Hapus tugas selalu meminta konfirmasi `y/n`.
 - Jika `data.json` rusak atau kosong, aplikasi membuat data baru, bukan berhenti.

@@ -59,7 +59,6 @@ class TestPawarta(unittest.TestCase):
                 "id": 1,
                 "judul": "Presentasi",
                 "deskripsi": "",
-                "kategori": "Proyek",
                 "deadline": "2026-12-02 06:00",
                 "prioritas": "Tinggi",
                 "status": "Belum",
@@ -70,7 +69,6 @@ class TestPawarta(unittest.TestCase):
                 "id": 2,
                 "judul": "Bayar Tagihan",
                 "deskripsi": "",
-                "kategori": "Pribadi",
                 "deadline": "2026-11-30 23:59",
                 "prioritas": "Sedang",
                 "status": "Dikerjakan",
@@ -81,7 +79,6 @@ class TestPawarta(unittest.TestCase):
                 "id": 3,
                 "judul": "Selesai Lama",
                 "deskripsi": "",
-                "kategori": "Lainnya",
                 "deadline": "2026-11-20 10:00",
                 "prioritas": "Rendah",
                 "status": "Selesai",
@@ -108,7 +105,6 @@ class TestPawarta(unittest.TestCase):
                 "",                     # judul kosong -> ditolak
                 "Rapikan Workspace",    # judul valid
                 "Susun file proyek",    # deskripsi
-                "2",                    # Pekerjaan
                 "salah-format",         # deadline salah -> ditolak
                 "2099-12-20 17:00",     # deadline valid
                 "1",                    # Tinggi
@@ -127,7 +123,6 @@ class TestPawarta(unittest.TestCase):
                 "1",
                 "",
                 "-",
-                "",
                 "",
                 "",
                 "",

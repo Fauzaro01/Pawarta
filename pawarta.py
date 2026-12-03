@@ -11,16 +11,8 @@ import os
 NAMA_FILE = "data.json"
 FORMAT_WAKTU = "%Y-%m-%d %H:%M"
 
-KATEGORI = ("Pribadi", "Pekerjaan", "Proyek", "Lainnya")
 PRIORITAS = ("Tinggi", "Sedang", "Rendah")
 STATUS = ("Belum", "Dikerjakan", "Selesai")
-
-# Kode warna ANSI sederhana untuk terminal
-RESET = "\033[0m"
-MERAH = "\033[31m"
-HIJAU = "\033[32m"
-KUNING = "\033[33m"
-CYAN = "\033[36m"
 
 BANNER = (
     " ____   ___        ___    ____ _____  _    \n"
@@ -136,7 +128,7 @@ def tampilkan_banner():
     except Exception:
         teks = BANNER
 
-    print(CYAN + teks + RESET)
+    print(teks)
     print()
 
 
@@ -198,7 +190,7 @@ def pilih_daftar(judul, pilihan, nilai_lama=None):
 
         if masukan.isdigit() and 1 <= int(masukan) <= len(pilihan):
             return pilihan[int(masukan) - 1]
-        print(MERAH + "[X] Pilihan tidak valid." + RESET)
+        print("[X] Pilihan tidak valid.")
 
 
 def minta_konfirmasi(pesan):
@@ -209,7 +201,7 @@ def minta_konfirmasi(pesan):
             return True
         if jawab == "n":
             return False
-        print(MERAH + "[X] Masukkan 'y' atau 'n'." + RESET)
+        print("[X] Masukkan 'y' atau 'n'.")
 
 
 def input_wajib(pesan, nilai_lama=None):
@@ -224,7 +216,7 @@ def input_wajib(pesan, nilai_lama=None):
 
         if teks:
             return teks
-        print(MERAH + f"[X] {pesan} tidak boleh kosong." + RESET)
+        print(f"[X] {pesan} tidak boleh kosong.")
 
 
 def input_deadline(nilai_lama=None):
@@ -238,12 +230,12 @@ def input_deadline(nilai_lama=None):
             teks = input("Deadline (YYYY-MM-DD HH:MM, contoh 2026-12-04 17:00): ").strip()
 
         if not validasi_deadline(teks):
-            print(MERAH + "[X] Format salah. Gunakan YYYY-MM-DD HH:MM." + RESET)
+            print("[X] Format salah. Gunakan YYYY-MM-DD HH:MM.")
             continue
 
         dt = datetime.strptime(teks, FORMAT_WAKTU)
         if dt < datetime.now():
-            print(KUNING + "[!] Deadline ini sudah lewat dari waktu sekarang." + RESET)
+            print("[!] Deadline ini sudah lewat dari waktu sekarang.")
             if not minta_konfirmasi("Tetap gunakan deadline ini?"):
                 continue
         return teks
@@ -297,17 +289,16 @@ def tampilkan_kabar_hari_ini(daftar_tugas, sekarang=None):
 def tampilkan_semua_tabel(daftar_tugas, sekarang=None):
     """Menampilkan semua tugas dalam bentuk tabel ASCII."""
     if not daftar_tugas:
-        print(KUNING + "[!] Belum ada tugas tersimpan." + RESET)
+        print("[!] Belum ada tugas tersimpan.")
         return False
 
-    header = ["ID", "Judul", "Kategori", "Deadline", "Sisa Waktu", "Prioritas", "Status"]
+    header = ["ID", "Judul", "Deadline", "Sisa Waktu", "Prioritas", "Status"]
     baris_data = []
     for t in daftar_tugas:
         sisa = format_sisa(t["deadline"], t["status"], sekarang)
         baris_data.append([
             str(t["id"]),
             potong_teks(t["judul"], 24),
-            t["kategori"],
             t["deadline"],
             sisa,
             t["prioritas"],
@@ -326,12 +317,12 @@ def pilih_tugas_dari_tabel(daftar_tugas, pesan_prompt):
     if not masukan:
         return None
     if not masukan.isdigit():
-        print(MERAH + "[X] ID harus berupa angka." + RESET)
+        print("[X] ID harus berupa angka.")
         return None
 
     tugas = cari_tugas(daftar_tugas, int(masukan))
     if tugas is None:
-        print(MERAH + f"[X] Tugas #{masukan} tidak ditemukan." + RESET)
+        print(f"[X] Tugas #{masukan} tidak ditemukan.")
     return tugas
 
 
@@ -340,7 +331,6 @@ def menu_tambah_tugas(daftar_tugas):
     print("--- Tambah Tugas Baru ---\n")
     judul = input_wajib("Judul tugas")
     deskripsi = input("Deskripsi (opsional, Enter jika kosong): ").strip()
-    kategori = pilih_daftar("\nPilih kategori:", KATEGORI)
     print()
     deadline = input_deadline()
     print()
@@ -350,7 +340,6 @@ def menu_tambah_tugas(daftar_tugas):
         "id": id_baru(daftar_tugas),
         "judul": judul,
         "deskripsi": deskripsi,
-        "kategori": kategori,
         "deadline": deadline,
         "prioritas": prioritas,
         "status": "Belum",
@@ -358,7 +347,7 @@ def menu_tambah_tugas(daftar_tugas):
         "selesai_pada": None,
     }
     daftar_tugas.append(tugas_baru)
-    print(HIJAU + f"\n[OK] Tugas #{tugas_baru['id']} '{judul}' berhasil ditambahkan." + RESET)
+    print(f"\n[OK] Tugas #{tugas_baru['id']} '{judul}' berhasil ditambahkan.")
     return True
 
 
@@ -374,12 +363,12 @@ def menu_lihat_tugas(daftar_tugas):
         if not masukan:
             break
         if not masukan.isdigit():
-            print(MERAH + "[X] ID harus berupa angka." + RESET)
+            print("[X] ID harus berupa angka.")
             continue
 
         t = cari_tugas(daftar_tugas, int(masukan))
         if t is None:
-            print(MERAH + f"[X] Tugas #{masukan} tidak ditemukan." + RESET)
+            print(f"[X] Tugas #{masukan} tidak ditemukan.")
             continue
 
         sisa = format_sisa(t["deadline"], t["status"])
@@ -387,7 +376,6 @@ def menu_lihat_tugas(daftar_tugas):
         baris = [
             f"ID           : {t['id']}",
             f"Judul        : {t['judul']}",
-            f"Kategori     : {t['kategori']}",
             f"Deskripsi    : {t['deskripsi'] if t['deskripsi'] else '-'}",
             f"Deadline     : {t['deadline']}",
             f"Sisa waktu   : {sisa} ({label})",
@@ -417,7 +405,7 @@ def menu_ubah_status(daftar_tugas):
         t["selesai_pada"] = None
     t["status"] = status_baru
 
-    print(HIJAU + f"\n[OK] Status tugas #{t['id']} diubah menjadi '{status_baru}'." + RESET)
+    print(f"\n[OK] Status tugas #{t['id']} diubah menjadi '{status_baru}'.")
     return True
 
 
@@ -439,13 +427,11 @@ def menu_edit_tugas(daftar_tugas):
         t["deskripsi"] = desk_baru
 
     print()
-    t["kategori"] = pilih_daftar("Pilih kategori:", KATEGORI, t["kategori"])
-    print()
     t["deadline"] = input_deadline(t["deadline"])
     print()
     t["prioritas"] = pilih_daftar("Pilih prioritas:", PRIORITAS, t["prioritas"])
 
-    print(HIJAU + f"\n[OK] Tugas #{t['id']} berhasil diperbarui." + RESET)
+    print(f"\n[OK] Tugas #{t['id']} berhasil diperbarui.")
     return True
 
 
@@ -458,10 +444,10 @@ def menu_hapus_tugas(daftar_tugas):
 
     if minta_konfirmasi(f"Yakin ingin menghapus tugas #{t['id']} '{t['judul']}'?"):
         daftar_tugas.remove(t)
-        print(HIJAU + f"\n[OK] Tugas #{t['id']} berhasil dihapus." + RESET)
+        print(f"\n[OK] Tugas #{t['id']} berhasil dihapus.")
         return True
 
-    print(KUNING + "[!] Penghapusan dibatalkan." + RESET)
+    print("[!] Penghapusan dibatalkan.")
     return False
 
 
@@ -484,9 +470,6 @@ def tampilkan_menu_utama():
 
 def jalankan_aplikasi(nama_file=NAMA_FILE):
     """Menjalankan loop utama aplikasi Pawarta CLI."""
-    if os.name == "nt":
-        os.system("")  # Mengaktifkan warna ANSI di terminal Windows
-
     data = muat_data(nama_file)
     daftar_tugas = data["tugas"]
 
@@ -502,7 +485,7 @@ def jalankan_aplikasi(nama_file=NAMA_FILE):
 
             if pilihan == "0":
                 simpan_data(data, nama_file)
-                print(HIJAU + "\n[OK] Data tersimpan. Terima kasih telah menggunakan Pawarta!" + RESET)
+                print("\n[OK] Data tersimpan. Terima kasih telah menggunakan Pawarta!")
                 break
 
             bersihkan_layar()
@@ -525,7 +508,7 @@ def jalankan_aplikasi(nama_file=NAMA_FILE):
                 if menu_hapus_tugas(daftar_tugas):
                     simpan_data(data, nama_file)
             else:
-                print(MERAH + "[X] Pilihan tidak tersedia. Masukkan angka 0 sampai 5." + RESET)
+                print("[X] Pilihan tidak tersedia. Masukkan angka 0 sampai 5.")
 
             if perlu_jeda:
                 input("\nTekan Enter untuk melanjutkan...")
@@ -533,7 +516,7 @@ def jalankan_aplikasi(nama_file=NAMA_FILE):
             tampilkan_banner()
         except (KeyboardInterrupt, EOFError):
             simpan_data(data, nama_file)
-            print(HIJAU + "\n\n[OK] Data tersimpan. Sampai jumpa di Pawarta!" + RESET)
+            print("\n\n[OK] Data tersimpan. Sampai jumpa di Pawarta!")
             break
 
 
