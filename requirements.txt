@@ -1,3 +1,8 @@
 # Opsional: dipakai untuk membuat banner huruf ASCII di terminal.
 # Jika tidak terpasang, Pawarta otomatis memakai banner teks bawaan.
 pyfiglet
+
+# Opsional: dipakai untuk Mode AI (Gemini Live) via suara di menu [6].
+google-genai
+pyaudio
+python-dotenv

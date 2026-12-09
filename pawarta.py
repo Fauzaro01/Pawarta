@@ -463,6 +463,7 @@ def tampilkan_menu_utama():
         " [3] Ubah status tugas",
         " [4] Edit tugas",
         " [5] Hapus tugas",
+        " [6] Mode AI (Gemini Live)",
         " [0] Keluar",
     ]
     buat_kotak("MENU UTAMA", menu)
@@ -481,7 +482,7 @@ def jalankan_aplikasi(nama_file=NAMA_FILE):
     while True:
         tampilkan_menu_utama()
         try:
-            pilihan = input("\nPilih menu (0-5): ").strip()
+            pilihan = input("\nPilih menu (0-6): ").strip()
 
             if pilihan == "0":
                 simpan_data(data, nama_file)
@@ -507,8 +508,11 @@ def jalankan_aplikasi(nama_file=NAMA_FILE):
             elif pilihan == "5":
                 if menu_hapus_tugas(daftar_tugas):
                     simpan_data(data, nama_file)
+            elif pilihan == "6":
+                import gemini_live
+                gemini_live.jalankan_mode_ai(data, nama_file)
             else:
-                print("[X] Pilihan tidak tersedia. Masukkan angka 0 sampai 5.")
+                print("[X] Pilihan tidak tersedia. Masukkan angka 0 sampai 6.")
 
             if perlu_jeda:
                 input("\nTekan Enter untuk melanjutkan...")

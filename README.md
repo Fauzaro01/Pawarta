@@ -33,8 +33,9 @@
 | 4 | Ubah status | Belum, Dikerjakan, Selesai |
 | 5 | Edit tugas | Ubah data tugas yang sudah ada |
 | 6 | Hapus tugas | Dengan konfirmasi (y/n) |
-| 7 | Kabar hari ini | Ringkasan tugas mendesak dan terlambat saat aplikasi dibuka |
-| 8 | Penyimpanan | Data tersimpan di file JSON sehingga tidak hilang saat aplikasi ditutup |
+| 7 | Mode AI (Gemini Live) | Perintah suara interaktif untuk membaca, menambah, mengubah, dan menghapus tugas |
+| 8 | Kabar hari ini | Ringkasan tugas mendesak dan terlambat saat aplikasi dibuka |
+| 9 | Penyimpanan | Data tersimpan di file JSON sehingga tidak hilang saat aplikasi ditutup |
  
 ## 4. Gambaran Tampilan Terminal
  
@@ -49,6 +50,7 @@
 |  [3] Ubah status tugas                               |
 |  [4] Edit tugas                                      |
 |  [5] Hapus tugas                                     |
+|  [6] Mode AI (Gemini Live)                           |
 |  [0] Keluar                                          |
 +------------------------------------------------------+
 ```
@@ -263,10 +265,13 @@ Versi sederhana (satu file, cocok untuk pengumpulan tugas):
  
 ```
 pawarta/
-|-- pawarta.py        # seluruh program (1 file sederhana)
+|-- pawarta.py        # program utama dan menu CLI
+|-- gemini_live.py    # modul Mode AI (Gemini Live) via suara
 |-- test_pawarta.py   # pengujian unit
+|-- .env.example      # contoh konfigurasi GEMINI_API_KEY
+|-- .env              # dibuat otomatis saat menyimpan API key (diabaikan Git)
 |-- data.json         # dibuat otomatis saat pertama kali dijalankan
-|-- requirements.txt  # berisi: pyfiglet (opsional)
+|-- requirements.txt  # berisi: pyfiglet, google-genai, pyaudio, python-dotenv (opsional)
 |-- README.md
 ```
  

@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 import pawarta
+import gemini_live
 
 
 class TestPawarta(unittest.TestCase):
@@ -126,8 +127,11 @@ class TestPawarta(unittest.TestCase):
                 "",
                 "",
                 "",
-                # Pilihan tidak valid (6 tidak ada lagi)
+                # [6] Mode AI (mock)
                 "6",
+                "",
+                # Pilihan tidak valid (7 tidak ada)
+                "7",
                 "",
                 # [5] Hapus tugas #1 -> batal lalu konfirmasi
                 "5",
@@ -145,8 +149,11 @@ class TestPawarta(unittest.TestCase):
             keluaran = io.StringIO()
             with patch("builtins.input", side_effect=masukan), \
                  patch("sys.stdout", new=keluaran), \
-                 patch("pawarta.bersihkan_layar"):
+                 patch("pawarta.bersihkan_layar"), \
+                 patch("gemini_live.jalankan_mode_ai") as mock_ai:
                 pawarta.jalankan_aplikasi(path_json)
+
+            mock_ai.assert_called_once()
 
             teks_out = keluaran.getvalue()
             self.assertIn("DETAIL TUGAS #1", teks_out)
@@ -163,21 +170,108 @@ class TestPawarta(unittest.TestCase):
                  patch("sys.stdout", new=keluaran), \
                  patch("pawarta.bersihkan_layar"):
                 pawarta.jalankan_aplikasi(path_json)
+
             self.assertIn("Data tersimpan", keluaran.getvalue())
             self.assertTrue(os.path.exists(path_json))
 
     def test_tanpa_class_dan_type_hints(self):
-        path_file = os.path.join(os.path.dirname(__file__), "pawarta.py")
-        with open(path_file, "r", encoding="utf-8") as berkas:
-            pohon = ast.parse(berkas.read(), filename="pawarta.py")
+        for nama_file in ("pawarta.py", "gemini_live.py"):
+            path_file = os.path.join(os.path.dirname(__file__), nama_file)
+            with open(path_file, "r", encoding="utf-8") as berkas:
+                pohon = ast.parse(berkas.read(), filename=nama_file)
 
-        for node in ast.walk(pohon):
-            self.assertNotIsInstance(node, ast.ClassDef)
-            self.assertNotIsInstance(node, ast.AnnAssign)
-            if isinstance(node, ast.FunctionDef):
-                self.assertIsNone(node.returns)
-                for arg in node.args.args:
-                    self.assertIsNone(arg.annotation)
+            for node in ast.walk(pohon):
+                self.assertNotIsInstance(node, ast.ClassDef)
+                self.assertNotIsInstance(node, ast.AnnAssign)
+                if isinstance(node, ast.FunctionDef):
+                    self.assertIsNone(node.returns)
+                    for arg in node.args.args:
+                        self.assertIsNone(arg.annotation)
+
+    def test_gemini_live_tools_crud_dan_validasi(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path_json = os.path.join(temp_dir, "data.json")
+            data = pawarta.muat_data(path_json)
+
+            # Tambah tugas via tool
+            hasil_tambah = gemini_live.jalankan_tool_pawarta(
+                "tambah_tugas",
+                {
+                    "judul": "Belajar Asyncio",
+                    "deadline": "2099-12-25 18:00",
+                    "prioritas": "Tinggi",
+                    "deskripsi": "Latihan Gemini Live",
+                },
+                data,
+                path_json,
+            )
+            self.assertTrue(hasil_tambah["berhasil"])
+            self.assertEqual(len(pawarta.muat_data(path_json)["tugas"]), 1)
+
+            # Lihat semua & detail
+            hasil_lihat = gemini_live.jalankan_tool_pawarta("lihat_semua_tugas", {}, data, path_json)
+            self.assertEqual(hasil_lihat["jumlah"], 1)
+            hasil_detail = gemini_live.jalankan_tool_pawarta(
+                "lihat_detail_tugas", {"id_tugas": 1}, data, path_json
+            )
+            self.assertEqual(hasil_detail["tugas"]["judul"], "Belajar Asyncio")
+
+            # Ubah status & edit
+            hasil_status = gemini_live.jalankan_tool_pawarta(
+                "ubah_status_tugas", {"id_tugas": 1, "status_baru": "Selesai"}, data, path_json
+            )
+            self.assertEqual(hasil_status["tugas"]["status"], "Selesai")
+            self.assertIsNotNone(hasil_status["tugas"]["selesai_pada"])
+
+            hasil_edit = gemini_live.jalankan_tool_pawarta(
+                "edit_tugas", {"id_tugas": 1, "prioritas": "Rendah"}, data, path_json
+            )
+            self.assertEqual(hasil_edit["tugas"]["prioritas"], "Rendah")
+
+            # Validasi error deadline & hapus tugas
+            hasil_gagal = gemini_live.jalankan_tool_pawarta(
+                "tambah_tugas", {"judul": "Salah", "deadline": "besok"}, data, path_json
+            )
+            self.assertIn("error", hasil_gagal)
+
+            hasil_hapus = gemini_live.jalankan_tool_pawarta(
+                "hapus_tugas", {"id_tugas": 1}, data, path_json
+            )
+            self.assertTrue(hasil_hapus["berhasil"])
+            self.assertEqual(pawarta.muat_data(path_json)["tugas"], [])
+
+    def test_gemini_live_dependensi_atau_key_kosong(self):
+        data = {"tugas": []}
+        with patch("gemini_live.cek_dependensi", return_value=["google-genai", "pyaudio"]), \
+             patch("sys.stdout", new=io.StringIO()) as out:
+            gemini_live.jalankan_mode_ai(data)
+        self.assertIn("Library belum terpasang", out.getvalue())
+
+        with patch("gemini_live.cek_dependensi", return_value=[]), \
+             patch("gemini_live.ambil_api_key", return_value=""), \
+             patch("sys.stdout", new=io.StringIO()) as out:
+            gemini_live.jalankan_mode_ai(data)
+        self.assertIn("Mode AI dibatalkan", out.getvalue())
+
+    def test_gemini_live_baca_dan_simpan_env(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path_env = os.path.join(temp_dir, ".env")
+            fake_dotenv = type(os)("dotenv")
+            fake_dotenv.load_dotenv = lambda p=None: None
+
+            with patch.dict("sys.modules", {"dotenv": fake_dotenv}):
+                # Belum ada .env & env var kosong -> minta input lalu simpan otomatis ke .env
+                with patch.dict(os.environ, {}, clear=True), \
+                     patch("builtins.input", return_value="kunci-rahasia-1"), \
+                     patch("sys.stdout", new=io.StringIO()):
+                    key = gemini_live.ambil_api_key(path_env)
+                self.assertEqual(key, "kunci-rahasia-1")
+                with open(path_env, "r", encoding="utf-8") as berkas:
+                    self.assertEqual(berkas.read().strip(), "GEMINI_API_KEY=kunci-rahasia-1")
+
+                # Env var tersedia -> langsung dikembalikan
+                with patch.dict(os.environ, {"GEMINI_API_KEY": "dari-env"}, clear=True):
+                    self.assertEqual(gemini_live.ambil_api_key(path_env), "dari-env")
 
 
 if __name__ == "__main__":
