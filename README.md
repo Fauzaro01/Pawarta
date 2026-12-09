@@ -56,21 +56,21 @@
 ```
  
 ### 4.2 Daftar Tugas
- 
+
 ```
-+----+-----------------------+--------------+------------------+-----------+------------+
-| ID | Judul                 | Deadline     | Sisa Waktu       | Prioritas | Status     |
-+----+-----------------------+--------------+------------------+-----------+------------+
-| 1  | Kirim Laporan Bulanan | 04 Des 17:00 | 3 hr 9 jam       | Tinggi    | Dikerjakan |
-| 2  | Presentasi Proyek     | 02 Des 06:00 | 0 hr 22 jam      | Tinggi    | Belum      |
-| 3  | Belanja Bulanan       | 08 Des 23:59 | 7 hr 15 jam      | Sedang    | Belum      |
-| 4  | Bayar Tagihan Listrik | 30 Nov 23:59 | Lewat 0 hr 8 jam | Rendah    | Belum      |
-| 5  | Rapikan Catatan Rapat | 10 Des 12:00 | Selesai          | Rendah    | Selesai    |
-+----+-----------------------+--------------+------------------+-----------+------------+
++----+-----------------------+------------------+------------------+-----------+------------+
+| ID | Judul                 | Deadline         | Sisa Waktu       | Prioritas | Status     |
++----+-----------------------+------------------+------------------+-----------+------------+
+| 1  | Kirim Laporan Bulanan | 2026-12-04 17:00 | 3 hr 9 jam       | Tinggi    | Dikerjakan |
+| 2  | Presentasi Proyek     | 2026-12-02 06:00 | 0 hr 22 jam      | Tinggi    | Belum      |
+| 3  | Belanja Bulanan       | 2026-12-08 23:59 | 7 hr 15 jam      | Sedang    | Belum      |
+| 4  | Bayar Tagihan Listrik | 2026-11-30 23:59 | Lewat 0 hr 8 jam | Rendah    | Belum      |
+| 5  | Rapikan Catatan Rapat | 2026-12-10 12:00 | Selesai          | Rendah    | Selesai    |
++----+-----------------------+------------------+------------------+-----------+------------+
 ```
- 
+
 ### 4.3 Detail Tugas
- 
+
 ```
 +----------------------------------------------------------+
 | DETAIL TUGAS #1                                          |
@@ -78,44 +78,27 @@
 | ID           : 1                                         |
 | Judul        : Kirim Laporan Bulanan                     |
 | Deskripsi    : Kirim rekap keuangan dan lampiran PDF     |
-| Deadline     : 04 Des 2026, 17:00                        |
+| Deadline     : 2026-12-04 17:00                          |
 | Sisa waktu   : 3 hr 9 jam (Aman)                         |
 | Prioritas    : Tinggi                                    |
 | Status       : Dikerjakan                                |
-| Dibuat pada  : 26 Nov 2026                               |
+| Dibuat pada  : 2026-11-26 09:00                          |
 +----------------------------------------------------------+
 ```
- 
+
 ### 4.4 Kabar Hari Ini (Fitur Khas Pawarta)
- 
+
 ```
 +----------------------------------------------------------+
-| KABAR DARI PAWARTA | Selasa, 01 Des 2026                 |
+| KABAR DARI PAWARTA | 01-12-2026                          |
 +----------------------------------------------------------+
 | Tugas mendesak (sisa <= 24 jam):                         |
-|   [!] #2 Presentasi Proyek ....... 0 hr 22 jam           |
+|   [!] #2 Presentasi Proyek (0 hr 22 jam)                 |
 |                                                          |
 | Sudah lewat deadline:                                    |
-|   [X] #4 Bayar Tagihan Listrik ... Lewat 0 hr 8 jam      |
+|   [X] #4 Bayar Tagihan Listrik (Lewat 0 hr 8 jam)        |
 +----------------------------------------------------------+
 ```
- 
-### 4.5 Statistik
- 
-```
-+------------------------------------------------------+
-| STATISTIK TUGAS                                      |
-+------------------------------------------------------+
-| Total tugas        : 5                               |
-| Selesai            : 1                               |
-| Dikerjakan         : 1                               |
-| Belum dikerjakan   : 3                               |
-| Terlambat          : 1                               |
-| Progres keseluruhan: [####----------------] 20%      |
-+------------------------------------------------------+
-```
- 
-> Warna (opsional): status **Mendesak** dan **Terlambat** ditampilkan merah, **Mendekati** kuning, **Aman** hijau, memakai kode warna ANSI.
  
 ## 5. Pemetaan Data Setiap Tugas
  
@@ -152,18 +135,18 @@ Contoh isi file `data.json`:
 ```
  
 ## 6. Aturan Status Otomatis
- 
+
 Status tenggat dihitung dari sisa waktu. Tugas yang sudah **Selesai** tidak dihitung lagi.
- 
-| Sisa waktu | Label | Warna |
-|------------|-------|-------|
-| Lebih dari 72 jam | Aman | Hijau |
-| 24 sampai 72 jam | Mendekati | Kuning |
-| 0 sampai 24 jam | Mendesak | Merah |
-| Kurang dari 0 | Terlambat | Merah tebal |
- 
+
+| Sisa waktu | Label |
+|------------|-------|
+| Lebih dari 72 jam | Aman |
+| 24 sampai 72 jam | Mendekati |
+| 0 sampai 24 jam | Mendesak |
+| Kurang dari 0 | Terlambat |
+
 ## 7. Alur Aplikasi
- 
+
 ```
 Mulai
   |
@@ -179,13 +162,13 @@ Tampilkan banner ASCII + Kabar Hari Ini
 |         v
 |    Baca pilihan pengguna
 |         |
-|    +----+-------------------+
-|    |    |                   |
-|    v    v                   v
-|  Tambah Lihat          Ubah/Edit/
-|  tugas  tugas          Hapus tugas
-|    |    |                   |
-|    +----+-------------------+
+|    +----+-------------------+----------------+
+|    |    |                   |                |
+|    v    v                   v                v
+|  Tambah Lihat          Ubah/Edit/        Mode AI
+|  tugas  tugas          Hapus tugas    (Gemini Live)
+|    |    |                   |                |
+|    +----+-------------------+----------------+
 |         |
 |         v
 |    Simpan ke data.json
@@ -195,15 +178,15 @@ Tampilkan banner ASCII + Kabar Hari Ini
           v
         Selesai
 ```
- 
+
 ## 8. Pemetaan Materi Dasar Python
- 
+
 | Materi | Penerapan di Pawarta |
 |--------|----------------------|
 | **Variabel** | Menyimpan judul, deadline, nama file data, lebar tabel |
-| **Tipe data** | `str` (judul), `int` (id), `float` (sisa jam), `bool` (tugas selesai atau belum), `dict` (satu tugas), `None` (belum selesai) |
-| **Aritmatika** | Sisa jam, konversi ke hari dan jam (`//` dan `%`), persentase progres, id baru |
-| **List** | Daftar tugas; hasil filter; menambah dan menghapus item |
+| **Tipe data** | `str` (judul), `int` (id), `bool` (terlambat atau tidak), `dict` (satu tugas), `None` (belum selesai) |
+| **Aritmatika** | Sisa jam, konversi ke hari dan jam (`//` dan `%`), id baru |
+| **List** | Daftar tugas; menambah, mencari, dan menghapus item |
 | **Tuple** | Data tetap: `PRIORITAS`, `STATUS` |
 | **Perulangan** | Loop menu utama (`while`), menampilkan baris tabel (`for`), mencari tugas |
 | **Pengkondisian** | Validasi input, menentukan status tenggat, menu `if/elif/else` |
@@ -248,21 +231,20 @@ for tugas in daftar_tugas:
 ```
  
 ## 9. Teknologi
- 
+
 | Bagian | Yang dipakai | Keterangan |
 |--------|--------------|------------|
-| Bahasa | Python 3.10+ | |
+| Bahasa | Python 3.11+ | Disarankan 3.11/3.12 jika memakai `pyaudio` di Windows |
 | Waktu | `datetime` (bawaan) | Menghitung sisa waktu |
 | Penyimpanan | `json` dan `os` (bawaan) | Data disimpan ke `data.json` |
 | Banner ASCII | `pyfiglet` (opsional) | Jika tidak terpasang, pakai banner teks tetap |
+| Mode AI (Suara) | `google-genai`, `pyaudio`, `python-dotenv` (opsional) | Dipakai hanya di menu `[6] Mode AI (Gemini Live)` |
 | Tabel dan kotak | Dibuat sendiri dengan perulangan dan `ljust()` | Murni materi dasar |
- 
-Dengan begitu, hampir semuanya memakai modul bawaan Python. `pyfiglet` hanya bonus untuk huruf ASCII.
- 
+
+Menu `[1]`–`[5]` berjalan murni dengan modul bawaan Python. Library di `requirements.txt` hanya dibutuhkan untuk banner `pyfiglet` dan Mode AI (`[6]`).
+
 ## 10. Struktur Folder
- 
-Versi sederhana (satu file, cocok untuk pengumpulan tugas):
- 
+
 ```
 pawarta/
 |-- pawarta.py        # program utama dan menu CLI
@@ -271,7 +253,7 @@ pawarta/
 |-- .env.example      # contoh konfigurasi GEMINI_API_KEY
 |-- .env              # dibuat otomatis saat menyimpan API key (diabaikan Git)
 |-- data.json         # dibuat otomatis saat pertama kali dijalankan
-|-- requirements.txt  # berisi: pyfiglet, google-genai, pyaudio, python-dotenv (opsional)
+|-- requirements.txt  # dependensi opsional (pyfiglet & Mode AI)
 |-- README.md
 ```
  
@@ -285,7 +267,7 @@ pawarta/
 - Hapus tugas selalu meminta konfirmasi `y/n`.
 - Jika `data.json` rusak atau kosong, aplikasi membuat data baru, bukan berhenti.
 ## 12. Tahapan Pengerjaan
- 
+
 | Tahap | Pekerjaan | Materi yang dilatih |
 |-------|-----------|---------------------|
 | 1 | Banner, kotak, dan tabel ASCII | Variabel, string, perulangan |
@@ -293,32 +275,48 @@ pawarta/
 | 3 | Hitung sisa waktu dan status otomatis | Aritmatika, pengkondisian |
 | 4 | Ubah status, edit, dan hapus | Perulangan, pengkondisian, validasi |
 | 5 | Simpan dan muat `data.json` | Fungsi, file |
-| 6 | Kabar Hari Ini (pengingat tenggat) | List, perulangan, filter |
-| 7 | Cari, filter, dan statistik | Perulangan, aritmatika |
-| 8 | Warna ANSI dan penyempurnaan tampilan | Kreativitas |
-| 9 | Uji coba dan dokumentasi | Pengujian |
- 
-## 13. Cara Menjalankan (Rencana)
- 
-```bash
+| 6 | Kabar Hari Ini (pengingat tenggat) | List, perulangan |
+| 7 | Mode AI (Gemini Live) dengan tool calling & `.env` | Fungsi, async, API |
+| 8 | Uji coba dan dokumentasi | Pengujian (`unittest`) |
+
+## 13. Cara Menjalankan
+
+```powershell
 # 1. Masuk ke folder project
-cd pawarta
- 
-# 2. (Opsional) pasang pyfiglet untuk banner ASCII
-pip install pyfiglet
- 
-# 3. Jalankan aplikasi
+cd Pawarta
+
+# 2. Jalankan langsung (menu 1-5 tanpa library tambahan)
 python pawarta.py
 ```
- 
+
+Jika ingin mengaktifkan **Mode AI (Gemini Live)** dan banner `pyfiglet`:
+
+```powershell
+# 1. Buat & aktifkan virtual environment (disarankan Python 3.11)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 2. Pasang dependensi opsional
+pip install -r requirements.txt
+
+# 3. Jalankan aplikasi (API key bisa diisi lewat .env atau langsung saat diminta)
+python pawarta.py
+```
+
+Untuk menjalankan pengujian unit:
+
+```powershell
+python -m unittest discover -v
+```
+
 ## 14. Skenario Demo
- 
+
 1. Buka aplikasi dan tunjukkan banner serta Kabar Hari Ini.
 2. Tambah satu tugas baru dan tunjukkan datanya terisi lengkap.
-3. Lihat daftar tugas dan jelaskan sisa waktu serta status otomatis.
+3. Lihat daftar tugas, buka detail tugas lewat ID, dan jelaskan sisa waktu serta status otomatis.
 4. Ubah status tugas menjadi Dikerjakan, lalu Selesai.
-5. Buka Statistik dan tunjukkan bar progres.
-6. Tutup aplikasi, buka lagi, dan tunjukkan data masih tersimpan.
+5. Buka menu `[6] Mode AI (Gemini Live)` dan perintahkan AI lewat suara untuk membaca atau menambah tugas.
+6. Tutup aplikasi, buka lagi, dan tunjukkan data masih tersimpan di `data.json`.
 7. Tunjukkan satu potongan kode (`hitung_sisa`) dan jelaskan materi dasar yang dipakai.
 ## 15. Rencana Pengembangan
  
